@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASX ETF Profit / Loss</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▲▼</span> ASX <b>ETF</b> P/L Tracker</div>
+  <div class="hl-wrap"><span class="hl-label">Selected P/L</span><span id="headline" class="headline">—</span></div>
+</header>
+<main>
+<div class="card">
+  <div class="card-head"><h3>Holdings</h3><span id="rowCount" class="badge"></span></div>
+  <table id="holdings" class="grid">
+    <thead><tr><th>#</th><th>Ticker</th><th>Avg buy price ($)</th><th>Shares</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <button id="addRow" class="btn-add">+ Add holding</button>
+</div>
+<div class="card">
+  <div class="card-head"><h3>Watchlist</h3>
+    <div><button id="selAll" class="btn-ghost">Select all</button><button id="selNone" class="btn-ghost">Clear</button></div>
+  </div>
+  <div id="tickerList"></div>
+  <label class="switch"><input type="checkbox" id="combine" checked><span class="slider"></span> Combine selected into one total line</label>
+  <div id="periods">
+    <button data-p="1d">Day</button><button data-p="1w">Week</button>
+    <button data-p="1m" class="active">Month</button><button data-p="3m">3 Months</button>
+    <button data-p="6m">6 Months</button><button data-p="1y">Year</button>
+  </div>
+  <p id="error"></p>
+</div>
+<div class="card">
+  <div class="card-head"><h3>P/L Chart</h3></div>
+  <canvas id="chart" height="110"></canvas>
+</div>
+<div class="card">
+  <div class="card-head"><h3>Position Summary</h3></div>
+  <div class="scroll"><table id="summary" class="grid">
+    <thead><tr><th>Ticker</th><th>Shares</th><th>Avg buy</th><th>Cost</th><th>Price at start</th>
+      <th>Current price</th><th>Value</th><th>Total P/L</th><th>Total P/L %</th><th>P/L change in period</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</div>
+</main>
+<footer>Prices via Yahoo Finance (delayed ~20 min). Excludes fees, dividends &amp; brokerage.</footer>
+<script src="app.js"></script>
+</body>
+</html>
