@@ -106,10 +106,20 @@ async function refresh() {
   });
   const colors = ["#f5c542","#26d07c","#4dabf7","#ff6b6b","#b197fc","#ffa94d","#3bc9db","#f783ac","#a9e34b","#748ffc"];
   const combine = document.getElementById("combine").checked;
+  const totalCost = series.reduce((a, s) => a + s.h.price * s.h.shares, 0);
   const datasets = (combine && series.length > 1)
-    ? [{ label: "Combined P/L (" + series.map(s => s.h.ticker).join(", ") + ")",
+    ? [{ label: "Combined P/L (" + series.map(s => s.h.ticker).join(", ") + ")", cost: totalCost,
          data: times.map((_, i) => series.reduce((a, s) => a + s.pl[i], 0)), borderColor: colors[0], pointRadius: 0, tension: .2 }]
-    : series.map((s, i) => ({ label: s.h.ticker, data: s.pl, borderColor: colors[i % 10], pointRadius: 0, tension: .2 }));
+    : series.map((s, i) => ({ label: s.h.ticker, cost: s.h.price * s.h.shares,
+         data: s.pl, borderColor: colors[i % 10], pointRadius: 0, tension: .2 }));
+
+  // Shared range so the right-hand % axis lines up exactly with the left-hand $ axis.
+  const vals = datasets.flatMap(ds => ds.data).concat(0);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.08 || Math.max(Math.abs(hi), 1) * 0.1;
+  lo -= pad; hi += pad;
+  const toPct = v => (totalCost ? v / totalCost * 100 : 0);
+  const fmtPct = v => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
 
   // Green fill when in profit, red when in loss
   datasets.forEach(ds => {
@@ -125,8 +135,12 @@ async function refresh() {
   chart = new Chart(document.getElementById("chart"), {
     type: "line", data: { labels, datasets },
     options: { interaction: { mode: "index", intersect: false },
-      plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)}` } } },
-      scales: { y: { title: { display: true, text: "Profit / Loss (AUD)" }, ticks: { callback: v => fmt(v) } },
+      plugins: { tooltip: { callbacks: { label: c =>
+        `${c.dataset.label}: ${fmt(c.parsed.y)} (${fmtPct(c.dataset.cost ? c.parsed.y / c.dataset.cost * 100 : 0)})` } } },
+      scales: { y: { position: "left", min: lo, max: hi,
+                     title: { display: true, text: "Profit / Loss (AUD)" }, ticks: { callback: v => fmt(v) } },
+                y2: { position: "right", min: toPct(lo), max: toPct(hi), grid: { drawOnChartArea: false },
+                      title: { display: true, text: "Profit / Loss (% of cost)" }, ticks: { callback: v => fmtPct(v) } },
                 x: { ticks: { maxTicksLimit: 12 } } } }
   });
 
