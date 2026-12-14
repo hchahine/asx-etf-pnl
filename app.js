@@ -4,7 +4,7 @@ const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API_BASE = IS_LOCAL && !new URLSearchParams(location.search).has("remote") ? "" : WORKER_URL;
 
 const MAX = 10, STORE = "etfHoldings";
-let period = "1m", chart = null;
+let period = "1d", chart = null;
 const tbody = document.querySelector("#holdings tbody");
 const saved = JSON.parse(localStorage.getItem(STORE) || "[]");
 
@@ -189,7 +189,8 @@ async function refresh() {
   let tc = 0, tv = 0, tchg = 0;
   const pct = (a, b) => (b ? (a / b * 100).toFixed(2) : "0.00") + "%";
   series.forEach(({ h, d }) => {
-    const start = d.points[0][1], cur = d.points[d.points.length - 1][1];
+    // Baseline = last close before the period (e.g. previous day's close); fall back to first point.
+    const start = d.prevClose ?? d.points[0][1], cur = d.points[d.points.length - 1][1];
     const cost = h.price * h.shares, value = cur * h.shares, pl = value - cost, chg = (cur - start) * h.shares;
     tc += cost; tv += value; tchg += chg;
     sb.insertAdjacentHTML("beforeend", `<tr><td>${h.ticker}</td><td>${h.shares}</td><td>${fmt(h.price)}</td>

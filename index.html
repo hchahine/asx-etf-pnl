@@ -34,21 +34,22 @@
   </div>
   <div id="tickerList"></div>
   <label class="switch"><input type="checkbox" id="combine" checked><span class="slider"></span> Combine selected into one total line</label>
-  <div id="periods">
-    <button data-p="1d">Day</button><button data-p="1w">Week</button>
-    <button data-p="1m" class="active">Month</button><button data-p="3m">3 Months</button>
-    <button data-p="6m">6 Months</button><button data-p="1y">Year</button>
-  </div>
-  <p id="error"></p>
 </div>
 <div class="card">
-  <div class="card-head"><h3>P/L Chart</h3></div>
+  <div class="card-head chart-head"><h3>P/L Chart</h3>
+    <div id="periods">
+      <button data-p="1d" class="active">Day</button><button data-p="1w">Week</button>
+      <button data-p="1m">Month</button><button data-p="3m">3 Months</button>
+      <button data-p="6m">6 Months</button><button data-p="1y">Year</button>
+    </div>
+  </div>
+  <p id="error"></p>
   <canvas id="chart" height="110"></canvas>
 </div>
 <div class="card">
   <div class="card-head"><h3>Position Summary</h3></div>
   <div class="scroll"><table id="summary" class="grid">
-    <thead><tr><th>Ticker</th><th>Shares</th><th>Avg buy</th><th>Cost</th><th>Price at start</th>
+    <thead><tr><th>Ticker</th><th>Shares</th><th>Avg buy</th><th>Cost</th><th>Prior close</th>
       <th>Current price</th><th>Value</th><th>Total P/L</th><th>Total P/L %</th><th>P/L change in period</th></tr></thead>
     <tbody></tbody>
   </table></div>

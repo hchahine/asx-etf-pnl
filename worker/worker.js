@@ -54,7 +54,8 @@ export default {
       const ts = result.timestamp || [];
       const closes = result.indicators.quote[0].close || [];
       const points = ts.map((t, i) => [t, closes[i]]).filter(p => p[1] != null);
-      return json(200, { ticker, points, last: result.meta.regularMarketPrice }, origin,
+      return json(200, { ticker, points, last: result.meta.regularMarketPrice,
+        prevClose: result.meta.chartPreviousClose ?? null }, origin,
         { "Cache-Control": "public, max-age=60" });
     } catch (e) {
       return json(502, { error: `${ticker}: ${e.message}` }, origin);

@@ -34,8 +34,11 @@ def fetch_prices(ticker, period):
     ts = result.get("timestamp") or []
     closes = result["indicators"]["quote"][0].get("close") or []
     points = [[t, c] for t, c in zip(ts, closes) if c is not None]
+    meta = result["meta"]
     return {"ticker": ticker, "points": points,
-            "last": result["meta"].get("regularMarketPrice")}
+            "last": meta.get("regularMarketPrice"),
+            # last close before the period began (e.g. yesterday's close for 1d)
+            "prevClose": meta.get("chartPreviousClose")}
 
 
 class Handler(SimpleHTTPRequestHandler):
