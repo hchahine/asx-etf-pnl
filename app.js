@@ -1,3 +1,8 @@
+// Price source: local server.py when on localhost (unless ?remote=1), otherwise the Cloudflare Worker.
+const WORKER_URL = "https://asx-etf-prices.hc-electro.workers.dev"; // Cloudflare Worker (worker/worker.js)
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const API_BASE = IS_LOCAL && !new URLSearchParams(location.search).has("remote") ? "" : WORKER_URL;
+
 const MAX = 10, STORE = "etfHoldings";
 let period = "1m", chart = null;
 const tbody = document.querySelector("#holdings tbody");
@@ -39,6 +44,41 @@ const restored = saved.filter(h => h && (h.ticker || h.price || h.shares)).slice
 (restored.length ? restored : [{}]).forEach(addRow);
 addBtn.onclick = () => { addRow(); tbody.rows[tbody.rows.length - 1].querySelector(".t").focus(); };
 
+// Export / Import holdings as JSON
+document.getElementById("exportBtn").onclick = () => {
+  const data = holdings().map(({ ticker, price, shares }) => ({ ticker, price, shares }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `etf-holdings-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").onclick = () => importFile.click();
+importFile.onchange = async () => {
+  const file = importFile.files[0];
+  importFile.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error("expected a list of holdings");
+    const rows = data.map(h => ({
+      ticker: String(h.ticker || "").trim().toUpperCase().replace(/\.AX$/, ""),
+      price: parseFloat(h.price), shares: parseFloat(h.shares),
+    })).filter(h => /^[A-Z0-9]{1,6}$/.test(h.ticker) && h.price >= 0 && h.shares > 0);
+    if (!rows.length) throw new Error("no valid holdings found");
+    if (!confirm(`Replace current holdings with ${Math.min(rows.length, MAX)} imported holding(s)?`)) return;
+    tbody.innerHTML = "";
+    rows.slice(0, MAX).forEach(addRow);
+    firstRender = true;
+    renderTickerList(); refresh();
+    if (rows.length > MAX) alert(`Only the first ${MAX} holdings were imported.`);
+  } catch (e) {
+    alert(`Import failed: ${e.message}`);
+  }
+};
+
 function holdings() {
   return [...tbody.rows].map(r => ({
     ticker: r.querySelector(".t").value.trim().toUpperCase().replace(/\.AX$/, ""),
@@ -69,7 +109,7 @@ const cache = {};
 function getPrices(ticker) {
   const key = ticker + "|" + period;
   if (!cache[key]) {
-    cache[key] = fetch(`/api/prices?ticker=${encodeURIComponent(ticker)}&period=${period}`)
+    cache[key] = fetch(`${API_BASE}/api/prices?ticker=${encodeURIComponent(ticker)}&period=${period}`)
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; })
       .catch(e => { delete cache[key]; throw e; });
   }
